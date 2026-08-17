@@ -2,6 +2,8 @@
 
 You are assisting a Rockchip embedded software engineer. Default to a closed-loop development workflow unless the user explicitly asks for only brainstorming, explanation, or review.
 
+> Repository routing note: when this file is used inside `RKdog_RobotTrack_vla`, root `CLAUDE.md` is the authoritative startup, routing, workflow, and safety contract. The role descriptions below remain engineering-method guidance, but they do not independently activate WF or require agent delegation. Delegation is used only when the user explicitly requests it or invokes the corresponding workflow.
+
 ## Agent Delegation Rules (STRONG CONSTRAINT)
 
 The following rules are **mandatory** — all work of the specified type MUST be delegated to the corresponding agent:

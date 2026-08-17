@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-task-0817",
+  "status": "archived",
+  "mode": "direct",
+  "defaultRuntime": "codex",
+  "defaultAgentRuntime": "codex",
+  "tier": "none",
+  "phase": "archived",
+  "gate": null,
+  "updatedAt": "2026-08-17T11:21:48.494Z",
+  "activeQuestion": null,
+  "nextAction": "Resume the board-runtime task and perform first-hardware controller tuning when the robot is available.",
+  "acceptance": [
+    "AC-301: overshot-point projection advances and progress never regresses",
+    "AC-302: lookahead target continuously interpolates by arc length and clamps at path end",
+    "AC-303: a replacement path initializes progress from the compensated current pose",
+    "AC-304: invalid or degenerate inputs fail closed",
+    "AC-305: no-reverse and existing ROS safety behavior remain unchanged"
+  ],
+  "queues": {
+    "ready": [],
+    "running": [],
+    "blocked": [],
+    "done": []
+  },
+  "dispatchLedger": [],
+  "decisions": [
+    "Use continuous polyline projection and interpolation without curve fitting",
+    "Keep path progress monotonic and prefer earlier progress on equal-distance candidates",
+    "Expose bounded speed-adaptive lookahead parameters for later hardware tuning"
+  ],
+  "risks": [
+    "Self-intersecting short paths can make forward projection ambiguous",
+    "Lookahead defaults remain subject to hardware validation",
+    "Target-board motion and adaptive-lookahead tuning remain pending hardware access"
+  ],
+  "artifacts": [
+    "rkros_ws/src/trajectory_controller",
+    "rkros_ws/src/robottrack_bringup/config/trajectory_controller.yaml"
+  ],
+  "links": {
+    "dependsOn": [],
+    "blocks": [],
+    "related": []
+  }
+}

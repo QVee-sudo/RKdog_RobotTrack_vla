@@ -54,6 +54,23 @@ Detailed WF-MAX role rules live in `Harness/specs/workflows/WF-KERNEL.md`, `Harn
 
 Match the user's language for all user-facing prose. Use the dominant language of the latest user message unless the user explicitly asks for another language; preserve code, identifiers, file paths, commands, logs, and quoted source text exactly.
 
+### 1c. Natural-Conversation Continuous Development
+
+The default collaboration model for this repository is natural conversation with background Harness maintenance. The user should be able to describe goals, corrections, priorities, and continuation requests in ordinary language without learning or issuing Harness commands.
+
+- Treat Harness as the project's background state ledger, not as a user-facing command interface.
+- For read-only questions, explanations, status checks, and small single-step changes, use direct mode and do not create task-capsule paperwork.
+- For work that is expected to span multiple turns, has multiple implementation or verification steps, or needs durable decisions, automatically create or resume a task capsule without requiring `/wf` or `$wf`.
+- Creating or maintaining a task capsule does not enter WF. WF execution remains explicit-only as defined above.
+- Keep `Harness/PROGRESS.md` as the active-task pointer. Keep the active task's `STATE.json`, `PLAN.md`, and `PROGRESS.md` current at meaningful phase changes, decisions, blockers, verification results, and handoff points.
+- Record only durable intent, scope, decisions, risks, acceptance criteria, verification evidence, and the next action. Do not copy chat transcripts, routine command logs, or temporary speculation into Harness.
+- Scale documentation to the task. Full stage-gate deliverables are expected for feature or release-level handoff, not for trivial fixes or read-only work.
+- When the user says "continue", "继续", "上次任务", "当前进度", or equivalent language, resume deterministically from the active pointer and task state, then continue execution unless a real decision or new authority is required.
+- Do not ask the user to manage Harness bookkeeping. Report only decisions they must make, meaningful blockers, verification outcomes, risks, and the next useful action.
+- Before closing or switching an active task, reconcile its acceptance status and record completed, deferred, or failed verification honestly.
+
+Repository-local workflow files under `AI工作流/` are engineering methods and checklists. They do not override this file's routing rules or make agent delegation mandatory. Delegation and WF roles are used only when the user explicitly requests them or explicitly invokes the corresponding workflow.
+
 ## 2. Think Before Coding
 
 - You must have **>=95% confidence** in user intent before writing implementation code.

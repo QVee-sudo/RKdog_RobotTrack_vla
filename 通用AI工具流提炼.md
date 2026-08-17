@@ -62,7 +62,7 @@ VLA 的每个功能（runtime、controller、supervisor、bringup）都应产出
 
 | 通用内容 | VLA 用法 |
 |---|---|
-| copilot-instructions.md | 后续所有编码/设计/审查必须走 agent 委派与阶段门 |
+| copilot-instructions.md | 作为编码、设计、审查的方法与检查清单；实际路由遵循根目录 `CLAUDE.md`，仅在用户显式要求时启用 agent 委派或 WF |
 | rk-software-design / rk-solution-research | 设计 `robottrack_*` 节点与轨迹控制方案 |
 | linux-coding | `robottrack_runtime`、`trajectory_controller`、`command_supervisor` 的 C++ 编码 |
 | embedded-code-review | 并发、环形缓存、RKNN Context 单任务、资源释放等检查 |

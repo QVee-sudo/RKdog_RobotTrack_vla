@@ -20,6 +20,7 @@
 *.srv text eol=lf
 *.cmake text eol=lf
 CMakeLists.txt text eol=lf
+LICENSE* text eol=lf
 *.sha256 text eol=lf
 
 *.ps1 text eol=crlf
