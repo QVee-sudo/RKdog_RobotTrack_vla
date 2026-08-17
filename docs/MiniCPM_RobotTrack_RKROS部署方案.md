@@ -307,13 +307,18 @@ rkros_ws/src/
 建议的轨迹消息至少包含：
 
 ```text
-std_msgs/Header header          # 图像采集时刻，frame_id=base_link
-float32 dt
-geometry_msgs/Pose2D[8] points
-float32 inference_ms
+std_msgs/Header header                 # 图像采集时刻，frame_id=base_link
+builtin_interfaces/Time result_stamp   # 推理完成时刻
+float64 dt                             # 首版固定 0.1 s
+TrajectoryPoint[8] points              # 固定 8 点，P0 为原点
+float64 inference_sec                  # 单次推理耗时，单位为秒
 uint64 sequence_id
 uint64 instruction_version
 ```
+
+`TrajectoryPoint` 固定使用 `float64 x/y/yaw`；`x/y` 单位为米，`yaw` 单位为弧度，
+方向遵循 `base_link` 下 `x` 前、`y` 左、左转为正。首版只定稿轨迹消息；
+Instruction、Status、Enable 和 EmergencyStop 接口在对应功能任务中补充。
 
 ## 10. 轨迹控制方案
 
@@ -494,7 +499,8 @@ ros2 run rkros_vcam rkros_vcam --ros-args \
 实际Topic                 格式   sensor_msgs/Image
 ```
 
-RobotTrack实时节点应直接接收内存图像并缩放到 `384×384`，不能采用“ROS图像写JPEG → Demo重新读取”的方式。
+RobotTrack Runtime 已直接接收内存图像：任意正尺寸 `rgb8`/`bgr8` 会按离线 Golden
+一致的 bicubic 规则缩放到 `384×384`，不经过 JPEG 或临时文件。
 
 目标系统需具备 GStreamer、`gstreamer-app`、`gstreamer-video` 和 Rockchip `mppvideodec`。现有 RTSP 管线为：
 
@@ -503,31 +509,47 @@ rtspsrc → rtph264depay → h264parse → mppvideodec
         → NV12 → videoconvert → BGR → appsink
 ```
 
+板端完整组合入口：
+
+```bash
+ros2 launch robottrack_bringup hardware_vla.launch.py \
+  rtsp_url:="rtsp://192.168.1.120:8554/test" \
+  model_dir:=/opt/robottrack/model/rk1828 \
+  policy_dir:=/opt/robottrack/model/policy
+```
+
+该 launch 启动后 supervisor 仍为 disabled/unsafe，不会自动放行运动。
+
 ## 15. 推荐配置结构
 
 ```yaml
 robottrack_runtime:
-  model_dir: /opt/robottrack/model
+  engine_backend: rknn
+  model_dir: /opt/robottrack/model/rk1828
+  policy_dir: /opt/robottrack/model/policy
+  dino_core_mask: 255
+  siglip_core_mask: 255
+  policy_core_mask: 255
   image_topic: /rkros/vcam/image_raw
-  history_frames: 31
-  history_sample_fps: 0.0       # 待训练契约确认
-  drop_pending_frames: true
+  max_image_age_sec: 1.0
+  trajectory_dt_sec: 0.1
 
 trajectory_controller:
   control_rate: 20.0
-  trajectory_dt: 0.1           # 待模型契约确认
-  strategy: mean_p1_p4
-  use_lateral: false
-  max_vx: 0.10                 # 初次上机保守值
-  max_wz: 0.20
+  lookahead_min_dis: 0.10       # 连续折线上的最低前视距离
+  lookahead_max_dis: 0.20       # 随速度增加后的上限
+  lookahead_time_gain: 0.50     # lookahead=min+|vx|*gain
+  max_speed: 0.10              # 初次上机保守值
+  max_yaw_rate_deg: 11.4591559 # 0.20 rad/s
   trajectory_timeout: 0.50
   ema_alpha: 0.3
 
 command_supervisor:
-  output_topic: /cmd_vel
-  require_auto_mode: true
-  latch_emergency_stop: true
-  use_ultrasound_stop: false
+  publish_rate_hz: 20.0
+  command_timeout: 0.20
+  max_linear_x: 0.10
+  max_linear_y: 0.0
+  max_angular_z: 0.20
 ```
 
 数值仅作为首次架空测试的保守起点，必须由实机验证确定。
