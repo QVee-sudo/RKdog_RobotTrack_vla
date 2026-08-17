@@ -1,6 +1,22 @@
 robottrack_runtime:
-  model_dir: /opt/robottrack/model
-  image_topic: /rkros/vcam/image_raw
-  history_frames: 31
-  history_strategy: latest     # 滚动最近31帧，模型无固定采样率要求
-  drop_pending_frames: true
+  ros__parameters:
+    engine_backend: "mock"
+    # RKNN backend only: directory containing the five .rknn/.weight pairs.
+    model_dir: ""
+    # RKNN backend only: tokenizer.json and exported policy .bin assets.
+    policy_dir: ""
+    dino_core_mask: 255
+    siglip_core_mask: 255
+    policy_core_mask: 255
+    image_topic: "/rkros/vcam/image_raw"
+    instruction_topic: "/robottrack/instruction"
+    trajectory_topic: "/robottrack/trajectory"
+    status_topic: "/robottrack/runtime_status"
+    max_image_age_sec: 1.0
+    future_tolerance_sec: 0.05
+    trajectory_dt_sec: 0.1
+    point0_tolerance: 0.000001
+    status_rate_hz: 10.0
+    mock_fault_mode: "none"
+    mock_delay_ms: 0
+    mock_point_spacing_m: 0.2

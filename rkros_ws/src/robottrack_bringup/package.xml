@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robottrack_bringup</name>
+  <version>0.0.1</version>
+  <description>Safe launch composition and deployed configuration for RobotTrack VLA.</description>
+  <maintainer email="dev@example.com">RobotTrack Team</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>command_supervisor</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robottrack_runtime</exec_depend>
+  <exec_depend>rkros_vcam</exec_depend>
+  <exec_depend>trajectory_controller</exec_depend>
+
+  <test_depend>geometry_msgs</test_depend>
+  <test_depend>diagnostic_msgs</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>nav_msgs</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>robottrack_interfaces</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>std_msgs</test_depend>
+  <test_depend>std_srvs</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

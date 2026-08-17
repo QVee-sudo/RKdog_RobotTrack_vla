@@ -1,5 +1,8 @@
 command_supervisor:
-  output_topic: /cmd_vel
-  require_auto_mode: true
-  latch_emergency_stop: true
-  use_ultrasound_stop: false
+  ros__parameters:
+    publish_rate_hz: 20.0
+    command_timeout: 0.20
+    handle_deadband: 0.05
+    max_linear_x: 0.10
+    max_linear_y: 0.0
+    max_angular_z: 0.20
