@@ -1,37 +1,66 @@
-# machine-dog-vla
+# RKdog_RobotTrack_vla
 
-Project development notes belong here.
+面向 RK3588 + RK1828 与 Lite3 机械狗的视觉语言动作（VLA）开发工作区。项目将
+MiniCPM-RobotTrack 的图像到局部轨迹推理接入 ROS 2 Humble，并通过连续折线前视、
+里程计运动补偿和安全监督生成最终 `/cmd_vel`。
+
+当前主机侧已经形成五个 ROS 2 包：
+
+| 包 | 作用 |
+|---|---|
+| `robottrack_interfaces` | 指令和固定 8 点轨迹消息契约 |
+| `robottrack_runtime` | 图像、指令、Mock/RKNN Engine 与轨迹发布 |
+| `trajectory_controller` | 里程计补偿和连续前视轨迹跟踪 |
+| `command_supervisor` | 自动控制授权、遥控优先、急停和速度限幅 |
+| `robottrack_bringup` | 配置、启动文件和跨包闭环测试 |
+
+板端 RKNN 数值、长稳运行和 Lite3 实机运动仍属于待验证门禁，不能以主机测试替代。
 
 ## Development Commands
 
-Record the real project commands after bootstrap:
+推荐在 Ubuntu 22.04 + ROS 2 Humble 中构建。首次安装和 Lite3 视觉仿真步骤见
+[Lite3 视觉 VLA 仿真环境搭建手册](docs/Lite3视觉VLA仿真环境搭建.md)。
 
 ```bash
-# Install dependencies
-# e.g. npm install
+git clone <GITHUB_REPOSITORY_URL> RKdog_RobotTrack_vla
+cd RKdog_RobotTrack_vla/rkros_ws
 
-# Run locally
-# e.g. npm run dev
+source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
 
-# Run tests
-# e.g. npm test
-
-# Build
-# e.g. npm run build
+colcon test --event-handlers console_direct+
+colcon test-result --verbose
 ```
 
-Replace the examples with the real commands discovered from this project. If a command is unknown, record the open question in `Harness/tasks/<task-id>/PROGRESS.md`.
+无硬件 Mock 链路：
+
+```bash
+source /opt/ros/humble/setup.bash
+source rkros_ws/install/setup.bash
+ros2 launch robottrack_bringup mock_vla.launch.py
+```
+
+`hardware_vla.launch.py` 只能在 RKNN、模型资产和 `rkros_vcam` 均已准备好的目标板环境中启动。
 
 ## Git And Release Notes
 
-- Keep branch, commit, pull request, CI, and release conventions in this README.
-- Do not place build scripts, git policy, or project maintenance instructions in `CLAUDE.md`.
-- Keep code architecture notes in `Harness/project/architecture.md` or feature docs.
-- For README improvements, use `.claude/skills/wf-readme/SKILL.md`; preserve public docs unless a rewrite is approved.
+- `main` 只保存通过当前阶段验收的稳定版本。
+- 日常开发使用 `feature/*`；每个提交只覆盖一个可回滚的逻辑边界。
+- ROS 生成目录、模型、RKNN、weight、rosbag 和本地仿真证据不进入 Git。
+- 模型通过 `model/README.md`、SHA256 清单和外部下载源复现。
+- 第三方 `rl_sar` 保持独立仓库和固定版本，不复制进本仓库。
+- Windows 与 Linux 文本换行由 `.gitattributes` 统一管理。
+
+详细架构见 [Harness/project/architecture.md](Harness/project/architecture.md)，当前任务和验证状态见
+[Harness/PROGRESS.md](Harness/PROGRESS.md)。
 
 ## Harness
 
 The agentic engineering harness lives in `Harness/`.
+
+The default user workflow is ordinary conversation. Agents maintain active-task state and verification evidence in Harness in the background when work is multi-step or spans turns; users do not need to issue Harness commands. Read-only questions and small single-step changes stay in direct mode without task-capsule overhead. Explicit WF commands are reserved for workflows the user intentionally activates.
 
 - Normal agent sessions start from `CLAUDE.md`.
 - Use `Harness/specs/guides/SETUP.md` only for install/bootstrap guidance, migration, upgrade decisions, or explicit setup requests.

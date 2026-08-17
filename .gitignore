@@ -1,0 +1,52 @@
+# Generated/downloaded MiniCPM-RobotTrack assets are local deployment artifacts.
+/model/minicpm_robot_track/
+/model/dino/
+/model/siglip/
+/model/policy/
+/model/golden/
+/model/rk1828/
+/model/rk3572/
+/model/.cache/
+/model/.venv-export/
+/model/.venv-rknn/
+/model/.staging-export/
+
+# ROS 2 / colcon generated artifacts.
+/rkros_ws/build/
+/rkros_ws/install/
+/rkros_ws/log/
+
+# Simulation recordings and local evidence.
+/rosbag2_*/
+*.db3
+*.mcap
+/sim_evidence/
+
+# Python and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# CMake and native build output outside colcon.
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.o
+*.obj
+*.so
+*.dll
+*.exe
+
+# Editor and operating-system files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Crash dumps and transient logs.
+core
+core.*
+*.log
