@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robottrack_runtime</name>
+  <version>0.1.0</version>
+  <description>VLA-owned streaming RobotTrack runtime with replaceable inference engines.</description>
+  <maintainer email="dev@example.com">RobotTrack Team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>robottrack_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>diagnostic_msgs</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>robottrack_interfaces</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
