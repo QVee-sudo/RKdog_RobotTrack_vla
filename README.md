@@ -22,7 +22,7 @@ MiniCPM-RobotTrack 的图像到局部轨迹推理接入 ROS 2 Humble，并通过
 [Lite3 视觉 VLA 仿真环境搭建手册](docs/Lite3视觉VLA仿真环境搭建.md)。
 
 ```bash
-git clone <GITHUB_REPOSITORY_URL> RKdog_RobotTrack_vla
+git clone https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
 cd RKdog_RobotTrack_vla/rkros_ws
 
 source /opt/ros/humble/setup.bash

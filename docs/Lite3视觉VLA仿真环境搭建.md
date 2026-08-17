@@ -402,11 +402,11 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 ## 10. 构建本项目 VLA 工作空间
 
-从项目自己的 Git 地址拉取；不要把下面占位符原样执行：
+从项目 GitHub 仓库拉取：
 
 ```bash
 cd ~
-git clone <PROJECT_GIT_URL> RKdog_RobotTrack_vla
+git clone https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
 cd ~/RKdog_RobotTrack_vla/rkros_ws
 source /opt/ros/humble/setup.bash
 
