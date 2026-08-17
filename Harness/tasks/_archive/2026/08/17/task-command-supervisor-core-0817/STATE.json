@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-command-supervisor-core-0817",
+  "status": "archived",
+  "mode": "direct",
+  "defaultRuntime": "codex",
+  "defaultAgentRuntime": "codex",
+  "tier": "none",
+  "phase": "archived",
+  "gate": null,
+  "updatedAt": "2026-08-17T09:33:47.671Z",
+  "activeQuestion": null,
+  "nextAction": "ROS adapter 另建任务；D0 colcon 验证待 ROS2 环境",
+  "acceptance": [
+    "所有不安全状态输出精确零速度",
+    "急停锁存且仅在机器人安全时显式复位",
+    "人工优先且失效时不回退自动控制",
+    "缺失/过期/未来/非有限命令被拒绝并提供原因",
+    "有效命令受最终限幅",
+    "GCC 严格警告与 ASan/UBSan 测试通过"
+  ],
+  "queues": {
+    "ready": [],
+    "running": [],
+    "blocked": [],
+    "done": []
+  },
+  "dispatchLedger": [],
+  "decisions": [
+    "标准 C++17 safety core 与 ROS transport adapter 解耦",
+    "优先级 emergency stop > robot safety > enable > manual > auto",
+    "仅急停锁存；命令超时/异常在新有效命令到达后恢复",
+    "默认 final limits: vx=0.10m/s, vy=0, wz=0.20rad/s, timeout=0.20s"
+  ],
+  "risks": [
+    "ROS topic/service API 尚未定稿，adapter 延后",
+    "默认 timeout 和 limits 仍需板端记录后复核"
+  ],
+  "artifacts": [
+    "rkros_ws/src/command_supervisor/include/command_supervisor/supervisor_core.hpp",
+    "rkros_ws/src/command_supervisor/src/supervisor_core.cpp",
+    "rkros_ws/src/command_supervisor/test/supervisor_core_test.cpp",
+    "rkros_ws/src/command_supervisor/CMakeLists.txt",
+    "rkros_ws/src/command_supervisor/package.xml"
+  ],
+  "links": {
+    "dependsOn": [],
+    "blocks": [],
+    "related": []
+  }
+}
