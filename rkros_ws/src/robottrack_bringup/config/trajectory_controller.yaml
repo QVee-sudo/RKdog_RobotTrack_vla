@@ -1,0 +1,9 @@
+trajectory_controller:
+  control_rate: 20.0
+  trajectory_dt: 0.1           # 模型契约：服务端 control_dt 默认 0.1s
+  strategy: mean_p1_p4
+  use_lateral: false
+  max_vx: 0.10
+  max_wz: 0.20
+  trajectory_timeout: 0.50
+  ema_alpha: 0.3

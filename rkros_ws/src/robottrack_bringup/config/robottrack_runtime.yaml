@@ -1,0 +1,6 @@
+robottrack_runtime:
+  model_dir: /opt/robottrack/model
+  image_topic: /rkros/vcam/image_raw
+  history_frames: 31
+  history_strategy: latest     # 滚动最近31帧，模型无固定采样率要求
+  drop_pending_frames: true

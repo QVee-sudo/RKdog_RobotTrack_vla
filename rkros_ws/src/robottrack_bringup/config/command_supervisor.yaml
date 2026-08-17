@@ -1,0 +1,5 @@
+command_supervisor:
+  output_topic: /cmd_vel
+  require_auto_mode: true
+  latch_emergency_stop: true
+  use_ultrasound_stop: false
