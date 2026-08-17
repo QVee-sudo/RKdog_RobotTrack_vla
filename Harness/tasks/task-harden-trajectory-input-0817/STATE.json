@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-harden-trajectory-input-0817",
+  "status": "complete",
+  "mode": "direct",
+  "defaultRuntime": "codex",
+  "defaultAgentRuntime": "codex",
+  "tier": "none",
+  "phase": "verified",
+  "gate": null,
+  "updatedAt": "2026-08-17T02:08:47.625Z",
+  "activeQuestion": null,
+  "nextAction": "D0 colcon 构建待 ROS2 环境；实机补偿前统一 odom/image 时钟域",
+  "acceptance": [
+    "冻结轨迹契约和非有限点均由独立安全核心校验",
+    "重复或回退的结果、指令版本和序列被拒绝",
+    "odom 非有限值和非递增时间戳被拒绝",
+    "odom 只在真实缓冲范围内插值并独立执行 freshness watchdog",
+    "ROS node 在门禁失败时进入精确零速度路径",
+    "严格警告、行为测试及 ASan/UBSan 通过"
+  ],
+  "queues": {
+    "ready": [],
+    "running": [],
+    "blocked": [],
+    "done": []
+  },
+  "dispatchLedger": [],
+  "decisions": [
+    "安全校验与 odom buffer 提取为标准 C++17 核心",
+    "冻结契约校验 base_link、dt=0.1、P0 原点、有限值和时间顺序",
+    "同一 instruction version 的 sequence 严格递增，新版本允许 sequence 重置",
+    "odom 查询越界失败，不再夹取首尾样本",
+    "odom timeout=0.20s，首轮 yaw limit=0.20rad/s"
+  ],
+  "risks": [
+    "ROS2/colcon 缺失，节点尚未真实编译",
+    "上游 odom 使用 steady clock、相机使用 node clock，补偿闭环被阻断",
+    "Runtime 同 instruction version 重启后的 sequence 复位语义未冻结",
+    "轨迹最大空间范围仍待模型侧数据确定"
+  ],
+  "artifacts": [
+    "rkros_ws/src/trajectory_controller/include/trajectory_controller/controller_safety.hpp",
+    "rkros_ws/src/trajectory_controller/src/controller_safety.cpp",
+    "rkros_ws/src/trajectory_controller/src/path_follower_node.cpp",
+    "rkros_ws/src/trajectory_controller/test/controller_safety_test.cpp",
+    "rkros_ws/src/trajectory_controller/test/test_node_safety_contract.py"
+  ],
+  "links": {
+    "dependsOn": [],
+    "blocks": [],
+    "related": [
+      "task-confirm-d0-output-contract-0813",
+      "task-command-supervisor-core-0817"
+    ]
+  }
+}
