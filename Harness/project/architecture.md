@@ -161,14 +161,29 @@ Bringup must prevent competing automatic `/cmd_vel` publishers. Existing
 `rkros_dog_node` follow output is disabled or remapped to a supervisor input before
 autonomous motion is enabled.
 
+### 6.6 `robottrack_sim`
+
+Owns the repository-side Lite3 simulation overlay without copying or modifying
+the upstream locomotion repository:
+
+- Pins `fan-ziqi/rl_sar` to `v3.2.0` as an external underlay.
+- Extends the upstream Lite3 description with a 640x480, 10 Hz forward RGB camera.
+- Publishes Gazebo ground truth through a first-sample-zeroed `/leg_odom2` adapter.
+- Provides a deterministic corridor world and one launch entry for Gazebo plus the
+  optional Mock VLA/control chain with simulation time.
+
+The interactive `rl_sim` locomotion process remains a separate terminal because
+it owns keyboard FSM input. This package does not claim ROS/Gazebo verification
+until the Linux G0-G5 gates are executed.
+
 ## 7. Interface Contract
 
 | Direction | Interface | Type / status | Owner |
 |---|---|---|---|
-| Camera -> Runtime | `/rkros/vcam/image_raw` | `sensor_msgs/msg/Image` | Existing camera/RKROS integration |
+| Camera -> Runtime | `/rkros/vcam/image_raw` | `sensor_msgs/msg/Image` | Existing camera/RKROS integration or `robottrack_sim` |
 | Instruction -> Runtime | `/robottrack/instruction` | `robottrack_interfaces/msg/Instruction` (`version`, `text`) | Runtime |
 | Runtime -> Controller | `/robottrack/trajectory` | `robottrack_interfaces/msg/Trajectory` | Frozen first contract |
-| Odom -> Controller | `/leg_odom2` | `nav_msgs/msg/Odometry` | Existing Lite3 transfer node |
+| Odom -> Controller | `/leg_odom2` | `nav_msgs/msg/Odometry` | Existing Lite3 transfer node or `robottrack_sim` |
 | Controller -> Supervisor | `/robottrack/cmd_vel_raw` | `geometry_msgs/msg/Twist` | Controller |
 | Supervisor -> Lite3 bridge | `/cmd_vel` | `geometry_msgs/msg/Twist` | Supervisor only |
 | Runtime -> observers | `/robottrack/runtime_status` | `diagnostic_msgs/msg/DiagnosticArray` | Runtime |
@@ -271,6 +286,8 @@ output. All other states publish zero.
 | Controller + Supervisor | ROS integration/rosbag evidence without motion host |
 | Runtime engine | Existing offline Golden parity and repeated-inference stability |
 | ROS Runtime | In-memory image, latest-frame replacement and timestamp evidence |
+| Simulation source | Python math tests, XML/Xacro parsing and static launch/interface contracts |
+| Simulation runtime | Linux Xacro expansion, Gazebo plugins, camera/odom rates and Mock closed loop |
 | Board | Latency, update rate, memory/NPU use and long-running stability |
 | Robot | Suspended then low-speed tests for sign, stop, takeover and recovery |
 
@@ -297,6 +314,7 @@ and a successful ROS build does not prove board or robot safety.
 | Model semantic proof | Open risk | Verify units/frame/dt against model/training configuration and board Golden data |
 | Supervisor API | Confirmed for V0 | Standard enable/reset/estop/safety interfaces; handle activity disables VLA and requires explicit re-enable |
 | Runtime extraction boundary | Host implementation complete | VLA-owned persistent five-model Engine, history, tokenizer cache, assets, factory and AArch64 link probe pass; target-board Golden and endurance remain open |
+| Lite3 visual simulation | Source complete; Linux runtime NOT RUN | Build pinned `rl_sar v3.2.0`, then pass G0-G5 camera, odom, locomotion and Mock closed-loop gates |
 
 ## 15. References
 

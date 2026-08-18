@@ -9,6 +9,7 @@
 | `robottrack_runtime` | VLA-owned Engine 接口、Runtime core、单 worker/latest-frame mailbox、图像适配、Mock/不可用 RKNN backend 和 ROS 节点均已实现 | Humble 构建、核心单测、ROS 故障注入、Mock 全链路及 ASan/UBSan 通过；板端 RKNN/Golden 未运行 | 无硬件 Runtime 框架已闭环；真实 RKNN Engine 是下一阶段唯一推理替换点 |
 | `command_supervisor` | Safety core plus ROS adapter owns final `/cmd_vel`; implements fail-closed enable/safe/estop/reset/watchdog and handle takeover | Humble build, 8 core tests and ROS transition integration test pass | Host-side final motion boundary is implemented and verified |
 | `robottrack_bringup` | ROS 2 package launches only controller + supervisor with one deployed config source | Launch discovery and synthetic trajectory/odom closed loop pass | Safe host-only bringup exists; hardware bridge is deliberately excluded |
+| `robottrack_sim` | External `rl_sar v3.2.0` lock, Lite3 camera overlay, P3D odom adapter, corridor world and Mock VLA launch are implemented | ROS-independent math/static contract tests pass on the repository maintainer; ROS/Gazebo build and motion are NOT RUN | Repository is ready to pull on Linux; G0-G5 dynamic gates remain open |
 | Tests | Interface、Runtime、控制、安全监督和 bringup 的单元/launch 测试 | 全工作区 Humble 回归与 Runtime sanitizer 检查通过 | Host-side regression harness is active |
 
 The reusable MiniCPM-RobotTrack example exists under

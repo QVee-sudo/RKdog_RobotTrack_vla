@@ -4,7 +4,7 @@
 MiniCPM-RobotTrack 的图像到局部轨迹推理接入 ROS 2 Humble，并通过连续折线前视、
 里程计运动补偿和安全监督生成最终 `/cmd_vel`。
 
-当前主机侧已经形成五个 ROS 2 包：
+当前仓库已经形成六个 ROS 2 包：
 
 | 包 | 作用 |
 |---|---|
@@ -13,6 +13,7 @@ MiniCPM-RobotTrack 的图像到局部轨迹推理接入 ROS 2 Humble，并通过
 | `trajectory_controller` | 里程计补偿和连续前视轨迹跟踪 |
 | `command_supervisor` | 自动控制授权、遥控优先、急停和速度限幅 |
 | `robottrack_bringup` | 配置、启动文件和跨包闭环测试 |
+| `robottrack_sim` | Lite3 派生相机、仿真里程计、走廊场景和总启动文件 |
 
 板端 RKNN 数值、长稳运行和 Lite3 实机运动仍属于待验证门禁，不能以主机测试替代。
 
@@ -26,7 +27,9 @@ git clone https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
 cd RKdog_RobotTrack_vla/rkros_ws
 
 source /opt/ros/humble/setup.bash
-rosdep install --from-paths src --ignore-src -r -y
+# 构建仿真包前，还需先构建并 source rl_sar v3.2.0 underlay。
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "rl_sar lite3_description"
 colcon build --symlink-install
 source install/setup.bash
 
@@ -43,6 +46,10 @@ ros2 launch robottrack_bringup mock_vla.launch.py
 ```
 
 `hardware_vla.launch.py` 只能在 RKNN、模型资产和 `rkros_vcam` 均已准备好的目标板环境中启动。
+
+Lite3 仿真源码已放在 `rkros_ws/src/robottrack_sim`，Linux 拉取、构建和分阶段验证见
+[仿真环境搭建手册](docs/Lite3视觉VLA仿真环境搭建.md)。当前 Windows 维护机只做静态检查，
+没有安装 ROS/Gazebo，也不代表 G0～G5 动态验收已经通过。
 
 ## Git And Release Notes
 

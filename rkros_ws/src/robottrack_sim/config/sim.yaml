@@ -1,0 +1,7 @@
+odom_reframer:
+  ros__parameters:
+    input_topic: "/robottrack_sim/ground_truth"
+    output_topic: "/leg_odom2"
+    odom_frame: "odom"
+    base_frame: "base_link"
+    zero_on_first_message: true

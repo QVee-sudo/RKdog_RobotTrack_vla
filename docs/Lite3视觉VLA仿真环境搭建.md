@@ -15,7 +15,7 @@
 - **底盘接口**：VLA 最终输出 `/cmd_vel`，由 `rl_sar` 导航模式消费。
 - **定位接口**：新增一个仿真适配节点，把 Gazebo 中 Lite3 的机身位姿和速度转换为现有控制器要求的 `/leg_odom2`。
 
-本方案有一个明确边界：**当前仓库尚未包含 `robottrack_sim` 仿真适配包、带摄像头的 Lite3 派生描述和仿真总启动文件**。本文把这些接口和验收条件定义清楚；在它们实现并合入前，可以直接完成 G0～G1，但不能把 G2～G5 当作已经可直接运行。
+本仓库现已包含 `robottrack_sim` 仿真适配包、带摄像头的 Lite3 派生描述、走廊世界和仿真总启动文件。当前 Windows 维护机只完成源码整理与静态合同测试，没有安装 ROS/Gazebo，也没有执行 G0～G5；首次动态构建和运行仍须在 Linux 开发机逐门验收。
 
 Gazebo Classic 已结束官方维护，所以这里把它作为快速验证当前 ROS 2 Humble/Lite3 代码的过渡方案。长期如果仿真成为主开发平台，再迁移到 ROS 2 Humble 官方配对的 Gazebo Fortress/`ros_gz`；不要在第一次闭环前同时做仿真器迁移。
 
@@ -80,7 +80,7 @@ rl_sar navigation mode ───────> Lite3 关节控制
 ~/sim_assets                 # 官方模型和场景资源
 ```
 
-不要把第三方 `rl_sar` 源码复制进本项目，也不要为了加摄像头直接修改它。派生描述、桥接节点和总启动文件应放在本项目未来的 `robottrack_sim` 包中。
+不要把第三方 `rl_sar` 源码复制进本项目，也不要为了加摄像头直接修改它。派生描述、桥接节点和总启动文件已经放在本项目的 `robottrack_sim` 包中；外部版本由 `third_party.repos` 固定。
 
 ## 5. G0：安装 Ubuntu、ROS 2 和 Gazebo
 
@@ -155,13 +155,12 @@ ros2 pkg prefix gazebo_ros2_control
 
 ```bash
 mkdir -p ~/sim_ws
-cd ~/sim_ws
-git clone --recursive --shallow-submodules \
-  --branch v3.2.0 --depth 1 \
-  https://github.com/fan-ziqi/rl_sar.git
+vcs import ~/sim_ws \
+  < ~/RKdog_RobotTrack_vla/rkros_ws/src/robottrack_sim/third_party.repos
 cd ~/sim_ws/rl_sar
 git submodule update --init --recursive --recommend-shallow --progress
 git rev-parse HEAD | tee RL_SAR_COMMIT.txt
+test "$(git rev-parse HEAD)" = "766d97cc1cc9e5fa6c3873d6fc249d8f71860e35"
 ```
 
 确认关键文件存在：
@@ -268,17 +267,19 @@ test -d Lite3
 
 ### 8.1 实现位置
 
-最终应在本项目新增：
+本仓库已经包含：
 
 ```text
 rkros_ws/src/robottrack_sim/
 ├── package.xml
-├── CMakeLists.txt
+├── setup.py / setup.cfg
 ├── launch/lite3_vla_sim.launch.py
 ├── urdf/lite3_vla.urdf.xacro
 ├── urdf/front_camera.gazebo.xacro
-├── config/sim_bridge.yaml
-└── worlds/
+├── config/sim.yaml
+├── robottrack_sim/odom_reframer.py
+├── third_party.repos
+└── worlds/robottrack_corridor.world
 ```
 
 `lite3_vla.urdf.xacro` 应引用/派生 `lite3_description`，然后在 Lite3 的 `TORSO` 上添加相机，而不是修改 `~/sim_ws/rl_sar`。
@@ -388,8 +389,10 @@ freshness: 0.20 s 内
 ```bash
 ros2 topic hz /leg_odom2
 ros2 topic echo --once /leg_odom2
-ros2 run tf2_ros tf2_echo odom base_link
 ```
+
+当前适配器发布的是 `Odometry` 合同，不额外广播 `odom -> base_link` TF，避免和上游
+Lite3 的 `TORSO` 链接命名产生双父级冲突；现有轨迹控制器直接消费 `/leg_odom2`。
 
 人工检查：
 
@@ -409,8 +412,10 @@ cd ~
 git clone https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
 cd ~/RKdog_RobotTrack_vla/rkros_ws
 source /opt/ros/humble/setup.bash
+source ~/sim_ws/rl_sar/install/setup.bash
 
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "rl_sar lite3_description"
 colcon build --symlink-install
 source install/setup.bash
 ```
@@ -423,11 +428,6 @@ ros2 pkg prefix robottrack_runtime
 ros2 pkg prefix trajectory_controller
 ros2 pkg prefix command_supervisor
 ros2 pkg prefix robottrack_bringup
-```
-
-在 `robottrack_sim` 合入后，再增加：
-
-```bash
 ros2 pkg prefix robottrack_sim
 ros2 launch robottrack_sim lite3_vla_sim.launch.py --show-args
 ```
@@ -445,7 +445,7 @@ colcon test-result --verbose
 
 ## 11. G4：主机 mock VLA 闭环
 
-这是第一条完整闭环，但不运行 RKNN。建议总启动文件最终统一开启 `use_sim_time:=true`；在总启动文件完成前，可以按以下多终端结构排障。
+这是第一条完整闭环，但不运行 RKNN。`lite3_vla_sim.launch.py` 已统一向项目节点传入 `use_sim_time`，并可用 `runtime_backend:=mock` 启动 VLA 控制链。以下命令是 Linux 开发机的预期动态验收入口，尚未在当前 Windows 维护机运行。
 
 ### 11.1 启动顺序
 
@@ -455,7 +455,7 @@ colcon test-result --verbose
 4. 发布自然语言指令。
 5. 确认各级话题后，最后才允许 `command_supervisor` 输出非零速度。
 
-在 `robottrack_sim` 总启动文件尚未实现时，**不要**假定现有 `mock_vla.launch.py` 能把 `use_sim_time` 透传给所有节点。总启动文件完成后的预期命令是：
+先启动总仿真：
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -465,7 +465,7 @@ ros2 launch robottrack_sim lite3_vla_sim.launch.py \
   runtime_backend:=mock
 ```
 
-`lite3_vla_sim.launch.py` 必须在每一个 Node 的 parameters 中显式设置 `use_sim_time: true`，并包含/启动 `robottrack_bringup` 的 mock runtime、安全控制节点、相机和里程计适配；不能依赖终端临时覆盖。
+随后在另一个交互终端运行 `ros2 run rl_sar rl_sim`，按 `N` 进入 navigation mode。`rl_sim` 需要读取键盘，所以没有被塞进总启动文件。总启动已包含 Gazebo、Lite3 派生模型、Mock runtime、安全控制节点和里程计适配，并向这些项目节点显式传入仿真时钟。
 
 ### 11.2 发布指令
 
@@ -736,14 +736,16 @@ ros2 bag record \
 - ROS 2 Humble 安装：<https://docs.ros.org/en/humble/Installation.html>
 - Gazebo Classic 迁移说明：<https://github.com/gazebosim/docs/blob/master/migrating_gazebo_classic_ros2_packages.md>
 
-## 18. 下一项代码工作
+## 18. Linux 开发机动态验收工作
 
-按本文开始上 Linux 前，建议先在当前仓库实现并测试 `robottrack_sim`，交付物限定为：
+仓库侧的 `robottrack_sim` 源码和静态合同已经准备好。Linux 开发机拉取后按顺序完成：
 
-1. 不修改 `rl_sar` 的 Lite3 派生描述。
-2. 前视相机插件和固定坐标变换。
-3. `/leg_odom2` 仿真适配节点。
-4. `lite3_vla_sim.launch.py`，统一 `use_sim_time` 和话题重映射。
-5. 不启动 RKNN 的 smoke test，以及接口/安全回归测试。
+1. 用 `third_party.repos` 拉取并构建固定的 `rl_sar v3.2.0`。
+2. source `rl_sar` underlay，构建本项目全部六个 ROS 2 包并运行 `colcon test`。
+3. 单独验证 Xacro 展开、Gazebo 插件加载、相机话题和 `/leg_odom2` 频率/方向。
+4. 以 `start_vla:=false` 完成 Lite3 站立及手工低速 `/cmd_vel` 测试。
+5. 单独启动交互式 `rl_sim`，按 `N` 进入 navigation mode。
+6. 以 `runtime_backend:=mock` 验证完整 VLA、安全授权、超时和急停闭环。
+7. 保存版本、话题、节点、日志和 rosbag 证据，再决定是否进入板端 RKNN/RTSP 阶段。
 
-完成后，本文第 8～11 节中的“待实现”命令才能变成真正的一键执行流程。
+以上动态门当前均标记为 **NOT RUN**，不能用 Windows 静态测试替代。

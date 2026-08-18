@@ -8,7 +8,7 @@
   "tier": "none",
   "phase": "verify",
   "gate": null,
-  "updatedAt": "2026-08-17T11:29:54.716Z",
+  "updatedAt": "2026-08-18T09:24:16.044Z",
   "activeQuestion": null,
   "nextAction": "拿到 RK3588 + RK1828 后执行 RKNN-enabled ROS 构建、五模型 Golden 重复推理、RTSP 断线恢复、性能与长稳验证",
   "acceptance": [

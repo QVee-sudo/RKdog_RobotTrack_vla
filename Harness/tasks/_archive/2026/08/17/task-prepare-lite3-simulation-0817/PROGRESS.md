@@ -2,7 +2,7 @@
 
 ## Status
 
-- Phase: Verified
+- Phase: Archived
 - 文档已生成：`docs/Lite3视觉VLA仿真环境搭建.md`
 - 已核对当前 VLA 的相机、里程计、轨迹、速度、安全话题及启动入口
 - 已确认 `rl_sar v3.2.0` 的 Lite3 描述、策略配置和 Gazebo 启动源文件

@@ -9,7 +9,8 @@
 source /opt/ros/humble/setup.bash
 # 2. 安装缺失依赖后构建
 cd rkros_ws
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "rl_sar lite3_description"
 colcon build --symlink-install
 source install/setup.bash
 ```
@@ -23,6 +24,7 @@ source install/setup.bash
 | trajectory_controller | 低频轨迹 -> 20~50Hz cmd_vel_raw |
 | command_supervisor | 安全仲裁与唯一 /cmd_vel 出口 |
 | robottrack_bringup | launch 与参数配置 |
+| robottrack_sim | Lite3 相机派生描述、仿真里程计、场景与总启动 |
 
 细节见 `docs/MiniCPM_RobotTrack_RKROS部署方案.md`。
 
@@ -34,6 +36,8 @@ source install/setup.bash
 - `robottrack_bringup`：安全 launch 只启动 controller + supervisor；合成 trajectory/odom 闭环测试通过。
 - `robottrack_runtime`：VLA-owned 五模型常驻 RKNN3 Engine、资产校验、31 帧历史、
   指令缓存和任意 RGB/BGR 尺寸 bicubic 输入已实现；Host 默认 fail-closed，板端显式启用。
+- `robottrack_sim`：源码、外部版本锁、相机/里程计合同、走廊世界和 Mock VLA 总启动已就绪；
+  当前 Windows 维护机仅执行静态测试，ROS/Gazebo 动态验证留给 Linux 开发机。
 
 ## 首个可构建验证
 
@@ -41,7 +45,8 @@ source install/setup.bash
 
 ```bash
 cd rkros_ws
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "rl_sar lite3_description"
 colcon build --symlink-install --packages-select robottrack_interfaces trajectory_controller command_supervisor robottrack_bringup
 source install/setup.bash
 colcon test --packages-select robottrack_interfaces trajectory_controller command_supervisor robottrack_bringup

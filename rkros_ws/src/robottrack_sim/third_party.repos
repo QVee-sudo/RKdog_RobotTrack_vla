@@ -1,0 +1,6 @@
+repositories:
+  rl_sar:
+    type: git
+    url: https://github.com/fan-ziqi/rl_sar.git
+    # Commit pointed to by the upstream v3.2.0 tag on 2026-08-18.
+    version: 766d97cc1cc9e5fa6c3873d6fc249d8f71860e35

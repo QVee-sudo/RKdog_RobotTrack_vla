@@ -15,8 +15,8 @@ Non-archived tasks only (max 5). Archived tasks are listed in `Harness/tasks/_ar
 | task-audit-runtime-engine-0817 | 审计并实现 MiniCPM-RobotTrack 常驻内存流式 Engine，接入 VLA Runtime | Validation | - |
 | task-confirm-d0-output-contract-0813 | 确认 D0 输出契约并定稿编译 `robottrack_interfaces` | Validation | no |
 | task-harden-trajectory-input-0817 | 强化 trajectory_controller 的轨迹与 odom 输入安全校验、严格插值范围和失效停车，并以纯 C++ 测试验证 | Verified | - |
+| task-implement-lite3-simulation-0818 | 实现 Lite3 Gazebo 视觉 VLA 仿真包，补齐相机、里程计、场景与一键启动源码 | Verified | - |
 | task-integrate-safe-ros-loop-0817 | 落实用户确认的 V0 控制基线、遥控优先安全边界、统一 Lite3 时钟、ROS2 构建环境和 supervisor ROS 闭环 | Verified | yes |
-| task-prepare-lite3-simulation-0817 | 整理 Lite3 ROS2 Humble Gazebo 视觉 VLA 仿真环境的 Linux 可执行搭建手册 | Verified | - |
 
 ## Cross-Task Decisions
 
