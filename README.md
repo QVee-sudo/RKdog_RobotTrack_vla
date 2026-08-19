@@ -1,86 +1,101 @@
-# RKdog_RobotTrack_vla
+# RKdog RobotTrack VLA ROS 2 Workspace
 
-面向 RK3588 + RK1828 与 Lite3 机械狗的视觉语言动作（VLA）开发工作区。项目将
-MiniCPM-RobotTrack 的图像到局部轨迹推理接入 ROS 2 Humble，并通过连续折线前视、
-里程计运动补偿和安全监督生成最终 `/cmd_vel`。
+这是 RKdog RobotTrack VLA 的纯 ROS 2 工作空间分支。
+本分支不包含 Harness、AI 工作流、模型资料或项目管理文件，适合作为用户直接 clone 的备用入口。
 
-当前仓库已经形成六个 ROS 2 包：
-
-| 包 | 作用 |
-|---|---|
-| `robottrack_interfaces` | 指令和固定 8 点轨迹消息契约 |
-| `robottrack_runtime` | 图像、指令、Mock/RKNN Engine 与轨迹发布 |
-| `trajectory_controller` | 里程计补偿和连续前视轨迹跟踪 |
-| `command_supervisor` | 自动控制授权、遥控优先、急停和速度限幅 |
-| `robottrack_bringup` | 配置、启动文件和跨包闭环测试 |
-| `robottrack_sim` | Lite3 派生相机、仿真里程计、走廊场景和总启动文件 |
-
-板端 RKNN 数值、长稳运行和 Lite3 实机运动仍属于待验证门禁，不能以主机测试替代。
-
-## Development Commands
-
-推荐在 Ubuntu 22.04 + ROS 2 Humble 中构建。首次安装和 Lite3 视觉仿真步骤见
-[Lite3 视觉 VLA 仿真环境搭建手册](docs/Lite3视觉VLA仿真环境搭建.md)。
+## 获取
 
 ```bash
-git clone https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
-cd RKdog_RobotTrack_vla/rkros_ws
+git clone -b ros2-workspace \
+  https://github.com/QVee-sudo/RKdog_RobotTrack_vla.git
+cd RKdog_RobotTrack_vla
+```
 
+## 构建（Ubuntu 端）
+
+```bash
+# 1. source RKROS / ROS 2 Humble underlay
 source /opt/ros/humble/setup.bash
-# 构建仿真包前，还需先构建并 source rl_sar v3.2.0 underlay。
+# 2. 仿真包需要先构建并 source rl_sar v3.2.0 underlay
+vcs import ~/sim_ws < src/robottrack_sim/third_party.repos
+cd ~/sim_ws/rl_sar
+./build.sh
+source install/setup.bash
+
+# 3. 安装缺失依赖后构建本工作空间
+cd ~/RKdog_RobotTrack_vla
 rosdep install --from-paths src --ignore-src -r -y \
   --skip-keys "rl_sar lite3_description"
 colcon build --symlink-install
 source install/setup.bash
-
-colcon test --event-handlers console_direct+
-colcon test-result --verbose
 ```
 
-无硬件 Mock 链路：
+## 包划分
+
+| 包 | 职责 |
+|---|---|
+| robottrack_interfaces | 首版轨迹消息；指令、状态与控制服务随对应功能补充 |
+| robottrack_runtime | 常驻 RKNN 推理 + Instruction Manager |
+| trajectory_controller | 低频轨迹 -> 20~50Hz cmd_vel_raw |
+| command_supervisor | 安全仲裁与唯一 /cmd_vel 出口 |
+| robottrack_bringup | launch 与参数配置 |
+| robottrack_sim | Lite3 相机派生描述、仿真里程计、场景与总启动 |
+
+各功能包的边界和参数说明见对应 `src/*/README.md`。
+Lite3 仿真分阶段搭建和动态验收见 `src/robottrack_sim/README.md`。
+
+## 当前进度
+
+- `robottrack_interfaces`：消息契约已完成 Humble 编译与 4 项契约测试。
+- `trajectory_controller`：采用 image-time odom 补偿 + 连续折线投影/插值，按弧长单调推进并使用 0.10～0.20 m 自适应前视；Humble 编译、12 项纯核心测试和 3 项节点契约测试通过。
+- `command_supervisor`：ROS 节点与安全核心已实现；默认 disabled/unsafe，支持 watchdog、急停锁存、显式复位/使能和手柄接管。
+- `robottrack_bringup`：安全 launch 只启动 controller + supervisor；合成 trajectory/odom 闭环测试通过。
+- `robottrack_runtime`：VLA-owned 五模型常驻 RKNN3 Engine、资产校验、31 帧历史、
+  指令缓存和任意 RGB/BGR 尺寸 bicubic 输入已实现；Host 默认 fail-closed，板端显式启用。
+- `robottrack_sim`：源码、外部版本锁、相机/里程计合同、走廊世界和 Mock VLA 总启动已就绪；
+  当前 Windows 维护机仅执行静态测试，ROS/Gazebo 动态验证留给 Linux 开发机。
+
+## 首个可构建验证
+
+在 Ubuntu ROS 2 Humble / RKROS underlay 下：
+
+```bash
+cd ~/RKdog_RobotTrack_vla
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "rl_sar lite3_description"
+colcon build --symlink-install --packages-select robottrack_interfaces trajectory_controller command_supervisor robottrack_bringup
+source install/setup.bash
+colcon test --packages-select robottrack_interfaces trajectory_controller command_supervisor robottrack_bringup
+colcon test-result --verbose
+ros2 launch robottrack_bringup safe_control.launch.py
+```
+
+## Lite3 仿真
+
+先完成 `rl_sar v3.2.0` underlay 构建，再启动本分支的仿真覆盖包：
 
 ```bash
 source /opt/ros/humble/setup.bash
-source rkros_ws/install/setup.bash
-ros2 launch robottrack_bringup mock_vla.launch.py
+source ~/sim_ws/rl_sar/install/setup.bash
+source ~/RKdog_RobotTrack_vla/install/setup.bash
+ros2 launch robottrack_sim lite3_vla_sim.launch.py runtime_backend:=mock
 ```
 
-`hardware_vla.launch.py` 只能在 RKNN、模型资产和 `rkros_vcam` 均已准备好的目标板环境中启动。
+另开终端运行 `ros2 run rl_sar rl_sim`，按 `N` 进入 navigation mode。
+仿真源码可以在 Windows 维护机做静态检查，但 ROS 2 构建、Gazebo 插件和运动闭环必须在 Linux 开发机验收。
 
-Lite3 仿真源码已放在 `rkros_ws/src/robottrack_sim`，Linux 拉取、构建和分阶段验证见
-[仿真环境搭建手册](docs/Lite3视觉VLA仿真环境搭建.md)。当前 Windows 维护机只做静态检查，
-没有安装 ROS/Gazebo，也不代表 G0～G5 动态验收已经通过。
+## 目录
 
-## Git And Release Notes
+```text
+src/
+├── robottrack_interfaces/
+├── robottrack_runtime/
+├── trajectory_controller/
+├── command_supervisor/
+├── robottrack_bringup/
+└── robottrack_sim/
+```
 
-- `main` 只保存通过当前阶段验收的稳定版本。
-- 日常开发使用 `feature/*`；每个提交只覆盖一个可回滚的逻辑边界。
-- ROS 生成目录、模型、RKNN、weight、rosbag 和本地仿真证据不进入 Git。
-- 模型通过 `model/README.md`、SHA256 清单和外部下载源复现。
-- 第三方 `rl_sar` 保持独立仓库和固定版本，不复制进本仓库。
-- Windows 与 Linux 文本换行由 `.gitattributes` 统一管理。
-
-详细架构见 [Harness/project/architecture.md](Harness/project/architecture.md)，当前任务和验证状态见
-[Harness/PROGRESS.md](Harness/PROGRESS.md)。
-
-## Harness
-
-The agentic engineering harness lives in `Harness/`.
-
-The default user workflow is ordinary conversation. Agents maintain active-task state and verification evidence in Harness in the background when work is multi-step or spans turns; users do not need to issue Harness commands. Read-only questions and small single-step changes stay in direct mode without task-capsule overhead. Explicit WF commands are reserved for workflows the user intentionally activates.
-
-- Normal agent sessions start from `CLAUDE.md`.
-- Use `Harness/specs/guides/SETUP.md` only for install/bootstrap guidance, migration, upgrade decisions, or explicit setup requests.
-- Use `Harness/README.md` as the Harness workflow router when a routed task needs it.
-- Load memory and resource registrations from `Harness/MEMORY.md` only when routed.
-- Track active work in `Harness/PROGRESS.md` and `Harness/tasks/<task-id>/PROGRESS.md`.
-- Use `/wf-update` or `$wf-update` for Harness upgrades; the agent should report version, changed files, validation results, and release highlights from update metadata.
-- Use `Harness/specs/workflows/WF.md` only when the user explicitly invokes a WF command such as `/wf` or `/wf-max`; complex work may still use direct planning, tests, and subagents without entering WF.
-  - Claude Code: invoke the `wf` skill with `/wf`.
-  - Codex: invoke the `wf` skill with `$wf` or `/skills`.
-- Use `Harness/specs/runtime/subagents.md` when coordinating multiple agents.
-
-Tool discovery files stay at the repository root:
-
-- Claude Code: `.claude/settings.json`, `.claude/agents/`, and `.claude/skills/`.
-- Codex: `.agents/skills/` for repo skills and `.codex/` for config placeholders. The bundled update reminder uses a startup-only hook; avoid turn-by-turn runtime hooks unless `/wf-auto` explicitly opts into a bounded tick hook.
+Lite3 `/leg_odom2` 已改用 `Jetson2Motion` 节点时钟，与相机的 ROS 时钟域一致。
+Humble `rosidl` 无法可靠处理中文绝对路径；如果开发机路径包含中文，建议把本仓库复制到
+WSL 内纯 ASCII 工作目录，并设置 `PYTHONNOUSERSITE=1`。

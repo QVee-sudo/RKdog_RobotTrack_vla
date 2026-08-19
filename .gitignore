@@ -1,26 +1,16 @@
-# Generated/downloaded MiniCPM-RobotTrack assets are local deployment artifacts.
-/model/minicpm_robot_track/
-/model/dino/
-/model/siglip/
-/model/policy/
-/model/golden/
-/model/rk1828/
-/model/rk3572/
-/model/.cache/
-/model/.venv-export/
-/model/.venv-rknn/
-/model/.staging-export/
-
 # ROS 2 / colcon generated artifacts.
-/rkros_ws/build/
-/rkros_ws/install/
-/rkros_ws/log/
+/build/
+/install/
+/log/
 
 # Simulation recordings and local evidence.
 /rosbag2_*/
 *.db3
 *.mcap
 /sim_evidence/
+
+# Downloaded or generated model assets must remain outside this source-only branch.
+/model/
 
 # Python and test caches.
 __pycache__/
